@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/data:/app/data
+      - ./data:/app/data_root # Mounting root data folder if needed
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      # host.docker.internal is needed to access Ollama running on host machine from container
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+
+# Note: We are not containerizing Ollama here as it's assumed to be running on the host.
+# If you want to containerize Ollama, you can add it as a service, but it requires GPU passthrough configuration.
