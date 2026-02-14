@@ -17,16 +17,15 @@ def check_service(name, url):
         print(f"[ERROR] {name} check failed: {str(e)}")
         return False
 
-def check_ollama_chat():
+def check_ollama_model(model_name):
     try:
-        # Check if model exists
-        print("Checking Ollama model 'llama3'...")
-        response = requests.post("http://localhost:11434/api/show", json={"name": "llama3"}, timeout=5)
+        print(f"Checking Ollama model '{model_name}'...")
+        response = requests.post("http://localhost:11434/api/show", json={"name": model_name}, timeout=5)
         if response.status_code == 200:
-            print("[SUCCESS] Model 'llama3' found.")
+            print(f"[SUCCESS] Model '{model_name}' found.")
             return True
         elif response.status_code == 404:
-            print("[ERROR] Model 'llama3' NOT found. Please run 'ollama pull llama3'.")
+            print(f"[ERROR] Model '{model_name}' NOT found. Please run 'ollama pull {model_name}'.")
             return False
         else:
              print(f"[WARNING] Ollama returned status {response.status_code}")
@@ -40,11 +39,12 @@ if __name__ == "__main__":
     ollama_ok = check_service("Ollama", "http://localhost:11434")
     
     if ollama_ok:
-        model_ok = check_ollama_chat()
+        chat_model_ok = check_ollama_model("llama3.2:1b")
+        embed_model_ok = check_ollama_model("nomic-embed-text")
         
         print("\nTesting Ollama Embeddings...")
         try:
-            embed_resp = requests.post("http://localhost:11434/api/embeddings", json={"model": "llama3.2:1b", "prompt": "test"}, timeout=10)
+            embed_resp = requests.post("http://localhost:11434/api/embeddings", json={"model": "nomic-embed-text", "prompt": "test"}, timeout=10)
             if embed_resp.status_code == 200:
                 print("[SUCCESS] Ollama Embeddings working.")
             else:
@@ -55,10 +55,10 @@ if __name__ == "__main__":
         
     print("\nTesting Chat Endpoint...")
     try:
-        chat_response = requests.post("http://localhost:8001/api/v1/chat", json={"question": "Hello", "use_rag": False}, timeout=30)
+        chat_response = requests.post("http://localhost:8000/api/v1/chat", json={"question": "Hello", "use_rag": False}, timeout=30)
         if chat_response.status_code == 200:
             print("[SUCCESS] Chat endpoint working!")
-            print("Response:", chat_response.json())
+            # print("Response:", chat_response.text) # is streaming
         else:
             print(f"[ERROR] Chat endpoint failed with status {chat_response.status_code}")
             print("Response:", chat_response.text)
